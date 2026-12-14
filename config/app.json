@@ -1,6 +1,8 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
+  "appName": "Tes",
+  "packageName": "com.web2apk.tesq4bb",
   "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "permissions": [
+    "wake_lock"
+  ]
 }

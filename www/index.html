@@ -1,11 +1,282 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AI Chatbot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #fafafa;
+      --card-bg: #f0f0f2;
+      --text-main: #1a1a1a;
+      --accent-blue: #0a84ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #e0e0e0;
+      display: flex; justify-content: center;
+      min-height: 100vh; color: var(--text-main);
+    }
+    .app-container {
+      width: 100%; max-width: 430px;
+      background: var(--bg-color);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      position: relative; overflow-x: hidden;
+    }
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 20px; background: var(--bg-color); z-index: 10;
+    }
+    .icon-btn {
+      background: none; border: none; color: var(--text-main);
+      display: flex; align-items: center; font-size: 15px; font-weight: 500; gap: 4px;
+    }
+    .hero { position: relative; padding: 24px 20px 16px; }
+    .hero::before {
+      content: ""; position: absolute; top: -40px; left: 10px; right: 10px; height: 150px;
+      background-image: radial-gradient(#b0b0b8 1.5px, transparent 1.5px);
+      background-size: 8px 8px; opacity: 0.55;
+      -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 95%);
+      mask-image: linear-gradient(to bottom, #000 20%, transparent 95%);
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 700; position: relative; z-index: 1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cards-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px;
+      padding: 8px 20px 20px; flex: 1;
+    }
+    .card-item { display: flex; flex-direction: column; align-items: center; }
+    .card-preview {
+      width: 100%; aspect-ratio: 1 / 0.95; background: var(--card-bg);
+      border-radius: 20px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px;
+    }
+    .card-label { font-size: 14px; color: #4a4a4f; font-weight: 500; }
+
+    /* Ilustrasi sederhana kartu */
+    .box-mock { width: 70%; height: 70%; background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .line { height: 5px; background: #d1d1d6; border-radius: 3px; }
+    .line.short { width: 40%; } .line.med { width: 75%; } .line.long { width: 95%; }
+    .dark-box { background: #1a1a1a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; letter-spacing: 0.5px; text-align: center; }
+
+    /* Area Chat */
+    .chat-messages {
+      display: none; flex-direction: column; gap: 12px;
+      padding: 0 20px 16px; flex: 1;
+    }
+    .message {
+      max-width: 85%; padding: 10px 14px; border-radius: 18px;
+      font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word;
+    }
+    .message.user { background: #1a1a1a; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .message.bot { background: #f0f0f2; color: #1a1a1a; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .message.error { background: #ffe5e5; color: #b30000; border: 1px solid #ffb3b3; align-self: flex-start; }
+
+    /* Bottom Dock */
+    .bottom-dock {
+      position: sticky; bottom: 0; padding: 0 14px 16px;
+      background: linear-gradient(to top, var(--bg-color) 85%, transparent); z-index: 20;
+    }
+    .toolbar {
+      background: #efeff1; border-radius: 16px 16px 0 0; padding: 10px 16px 14px;
+      display: flex; gap: 20px; font-size: 13.5px; color: #555; font-weight: 500; margin-bottom: -10px;
+    }
+    .tool-item { display: flex; align-items: center; gap: 6px; }
+    .input-box {
+      background: #fff; border-radius: 22px; padding: 12px 14px 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #ececef;
+      display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 2;
+    }
+    .input-box textarea {
+      width: 100%; border: none; outline: none; resize: none;
+      font-family: inherit; font-size: 15px; height: 24px; line-height: 24px; background: transparent;
+    }
+    .input-actions { display: flex; justify-content: space-between; align-items: center; }
+    .plus-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d1d1d6;
+      background: #fff; display: flex; align-items: center; justify-content: center; color: #666; font-size: 18px;
+    }
+    .right-actions { display: flex; align-items: center; gap: 10px; }
+    .model-selector { font-size: 14px; font-weight: 500; color: #222; display: flex; align-items: center; gap: 4px; }
+    .send-btn {
+      width: 30px; height: 30px; border-radius: 50%; background: #d1d1d6;
+      border: none; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer;
+    }
+    .send-btn.active { background: #1a1a1a; }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+
+  <div class="app-container">
+    <header class="top-bar">
+      <span style="font-size:20px">☰</span>
+      <span style="font-size:15px; font-weight:500;">API ↗</span>
+    </header>
+
+    <section class="hero" id="heroSection">
+      <h1>Create anything you can im...</h1>
+    </section>
+
+    <section class="cards-grid" id="cardsGrid">
+      <div class="card-item">
+        <div class="card-preview">
+          <div class="box-mock">
+            <div class="line short"></div><div class="line med"></div><div class="line long"></div><div class="line med"></div>
+          </div>
+        </div>
+        <span class="card-label">Writing</span>
+      </div>
+
+      <div class="card-item">
+        <div class="card-preview">
+          <div class="box-mock" style="justify-content: space-between;">
+            <div style="font-size:9px; color:#666;">Avg. Days Heatmap</div>
+            <div style="height:30px; background:linear-gradient(180deg, #0a84ff33, transparent); border-top:2px solid #0a84ff; border-radius:4px;"></div>
+            <div style="font-size:8px; color:#888; display:flex; justify-content:space-between;"><span>7</span><span>10</span><span>1</span><span>4</span></div>
+          </div>
+        </div>
+        <span class="card-label">Data Insight</span>
+      </div>
+
+      <div class="card-item">
+        <div class="card-preview">
+          <div class="box-mock dark-box">ALEXANDER WRIGHT<br><span style="font-size:6px; color:#aaa;">PORTFOLIO / 2026</span></div>
+        </div>
+        <span class="card-label">PPT</span>
+      </div>
+
+      <div class="card-item">
+        <div class="card-preview">
+          <div class="box-mock" style="align-items:center; justify-content:center;">
+            <div style="width:55px; height:55px; border-radius:50%; border:2px dashed #ccc; display:flex; align-items:center; justify-content:center; font-size:8px; color:#888;">Sites</div>
+          </div>
+        </div>
+        <span class="card-label">Sites</span>
+      </div>
+
+      <div class="card-item">
+        <div class="card-preview">
+          <div class="box-mock">
+            <div style="font-size:10px; font-weight:600;">Sun, Nov 1, 2026</div>
+            <div style="background:#f2f2f7; padding:5px; border-radius:4px; font-size:8px;">Gym session<br><span style="color:#777;">8:00 - 9:00 am</span></div>
+            <div style="background:#f2f2f7; padding:5px; border-radius:4px; font-size:8px;">Dinner with friends<br><span style="color:#777;">4:00 - 5:30 am</span></div>
+          </div>
+        </div>
+        <span class="card-label">Scheduled</span>
+      </div>
+    </section>
+
+    <section class="chat-messages" id="chatMessages"></section>
+
+    <footer class="bottom-dock">
+      <div class="toolbar">
+        <div class="tool-item">📁 Choose project</div>
+        <div class="tool-item">🔌 Plugins</div>
+      </div>
+      <div class="input-box">
+        <textarea id="messageInput" placeholder="Send a Message" rows="1"></textarea>
+        <div class="input-actions">
+          <button class="plus-btn">+</button>
+          <div class="right-actions">
+            <div class="model-selector">GLM-5.3 Flash ⌄</div>
+            <button class="send-btn" id="sendBtn">↑</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ==========================================
+    // API KEY & MODEL DARI KODE PYTHON ANDA
+    // ==========================================
+    const API_KEY = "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";
+    const API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
+    const MODEL = "z-ai/glm-5.3-flash";
+
+    const chatHistory = [
+      { role: "system", content: "Kamu adalah asisten AI yang ramah dan membantu." }
+    ];
+
+    const input = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const chatMessages = document.getElementById('chatMessages');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const heroSection = document.getElementById('heroSection');
+
+    input.addEventListener('input', () => {
+      sendBtn.classList.toggle('active', input.value.trim().length > 0);
+    });
+
+    function addBubble(text, type) {
+      const div = document.createElement('div');
+      div.className = 'message ' + type;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      window.scrollTo(0, document.body.scrollHeight);
+      return div;
+    }
+
+    async function kirimPesan() {
+      const teks = input.value.trim();
+      if (!teks) return;
+
+      // Sembunyikan kartu depan, tampilkan chat
+      cardsGrid.style.display = 'none';
+      heroSection.style.display = 'none';
+      chatMessages.style.display = 'flex';
+
+      addBubble(teks, 'user');
+      chatHistory.push({ role: 'user', content: teks });
+      input.value = '';
+      sendBtn.classList.remove('active');
+
+      const loadingBubble = addBubble("Sedang memproses...", 'bot');
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + API_KEY,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: chatHistory,
+            max_tokens: 1024,
+            temperature: 0.5,
+            top_p: 1,
+            stream: false
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error?.message || data.detail || "Gagal menghubungi server (" + res.status + ")");
+        }
+
+        const balasan = data.choices?.[0]?.message?.content || "Tidak ada balasan.";
+        loadingBubble.textContent = balasan;
+        chatHistory.push({ role: 'assistant', content: balasan });
+
+      } catch (err) {
+        loadingBubble.className = 'message error';
+        loadingBubble.textContent = "Error: " + err.message + " (Jika ini masalah CORS browser, kabari saya)";
+      }
+    }
+
+    sendBtn.addEventListener('click', kirimPesan);
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); kirimPesan(); }
+    });
+  </script>
 </body>
 </html>
